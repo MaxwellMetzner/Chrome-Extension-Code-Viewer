@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Chrome Extension Viewer</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="page-shell">
+        <header class="hero">
+            <div>
+                <p class="eyebrow">Local Explorer</p>
+                <h1>Chrome Extension Viewer</h1>
+                <p class="hero-copy">Inspect installed extensions, review permissions, map entry points, and enrich records with Chrome Web Store metadata.</p>
+            </div>
+            <div class="hero-actions">
+                <button id="refreshButton" class="button button-primary">Refresh scan</button>
+            </div>
+        </header>
+
+        <main class="layout">
+            <aside class="sidebar">
+                <label class="field-label" for="searchInput">Search</label>
+                <input id="searchInput" class="search-input" type="search" placeholder="Name, ID, permission, host">
+
+                <div class="filter-grid">
+                    <label>
+                        <span class="field-label">Risk</span>
+                        <select id="riskFilter">
+                            <option value="all">All</option>
+                            <option value="High">High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span class="field-label">Manifest</span>
+                        <select id="manifestFilter">
+                            <option value="all">All</option>
+                            <option value="2">MV2</option>
+                            <option value="3">MV3</option>
+                        </select>
+                    </label>
+                </div>
+
+                <div class="stats-row" id="statsRow"></div>
+
+                <div id="extensionList" class="extension-list"></div>
+            </aside>
+
+            <section class="detail-panel" id="detailPanel">
+                <div class="detail-empty">
+                    <h2>Select an extension</h2>
+                    <p>The detail panel shows permissions, entry points, file preview, and Chrome Web Store metadata.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <template id="extensionCardTemplate">
+        <button class="extension-card" type="button">
+            <div class="extension-card-header">
+                <span class="extension-name"></span>
+                <span class="risk-pill"></span>
+            </div>
+            <div class="extension-meta"></div>
+            <div class="extension-subline"></div>
+        </button>
+    </template>
+
+    <script src="/app.js"></script>
+</body>
+</html>
