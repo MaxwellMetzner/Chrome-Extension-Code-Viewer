@@ -707,6 +707,25 @@ function Write-TextResponse {
     $Response.OutputStream.Close()
 }
 
+function Test-RunningChromeExtensionViewer {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$Url
+    )
+
+    try {
+        $client = [System.Net.Http.HttpClient]::new()
+        $client.Timeout = [TimeSpan]::FromSeconds(2)
+        $html = $client.GetStringAsync($Url).GetAwaiter().GetResult()
+        $client.Dispose()
+
+        return $html -match '<title>Chrome Extension Viewer</title>'
+    }
+    catch {
+        return $false
+    }
+}
+
 function Start-ChromeExtensionViewer {
     [CmdletBinding()]
     param(
@@ -726,8 +745,27 @@ function Start-ChromeExtensionViewer {
     $cache.Extensions = Get-ChromeExtensionInventory -ChromeExtensionsPath $ChromeExtensionsPath
     $prefix = "http://localhost:$Port/"
     $listener = [System.Net.HttpListener]::new()
+    $listenerStarted = $false
     $listener.Prefixes.Add($prefix)
-    $listener.Start()
+
+    try {
+        $listener.Start()
+        $listenerStarted = $true
+    }
+    catch {
+        $startMessage = $_.Exception.Message
+
+        if ($startMessage -match 'conflicts with an existing registration' -and (Test-RunningChromeExtensionViewer -Url $prefix)) {
+            Write-Host "Chrome Extension Viewer is already running at $prefix"
+            if (-not $NoBrowser) {
+                Start-Process -FilePath $prefix | Out-Null
+            }
+
+            return
+        }
+
+        throw "Failed to start Chrome Extension Viewer on $prefix $startMessage Try a different port with -Port, for example: .\Start-ChromeExtensionViewer.ps1 -Port 8766"
+    }
 
     if (-not $NoBrowser) {
         Start-Process -FilePath $prefix | Out-Null
@@ -819,8 +857,21 @@ function Start-ChromeExtensionViewer {
         }
     }
     finally {
-        $listener.Stop()
-        $listener.Close()
+        if ($listenerStarted) {
+            try {
+                if ($listener.IsListening) {
+                    $listener.Stop()
+                }
+            }
+            catch {
+            }
+        }
+
+        try {
+            $listener.Close()
+        }
+        catch {
+        }
     }
 }
 
