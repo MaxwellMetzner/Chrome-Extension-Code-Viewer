@@ -13,12 +13,12 @@ The viewer combines four capabilities in one place:
 
 ## Main Tool
 
-- `scripts\Start-ChromeExtensionViewer.ps1`
+- `Start-ChromeExtensionViewer.ps1`
 
 Run it with:
 
 ```powershell
-./scripts/Start-ChromeExtensionViewer.ps1
+./Start-ChromeExtensionViewer.ps1
 ```
 
 That starts a localhost server and opens the UI in your browser.
@@ -26,9 +26,9 @@ That starts a localhost server and opens the UI in your browser.
 ### Options
 
 ```powershell
-./scripts/Start-ChromeExtensionViewer.ps1 -Port 8765
-./scripts/Start-ChromeExtensionViewer.ps1 -NoBrowser
-./scripts/Start-ChromeExtensionViewer.ps1 -ChromeExtensionsPath 'C:\Users\user\AppData\Local\Google\Chrome\User Data\Profile 1\Extensions'
+./Start-ChromeExtensionViewer.ps1 -Port 8765
+./Start-ChromeExtensionViewer.ps1 -NoBrowser
+./Start-ChromeExtensionViewer.ps1 -ChromeExtensionsPath 'C:\Users\user\AppData\Local\Google\Chrome\User Data\Profile 1\Extensions'
 ```
 
 ## What The Viewer Shows
@@ -80,16 +80,16 @@ Loaded on demand per extension:
 
 The original script still exists as a thin wrapper over the shared module:
 
-- `scripts\Get-ChromeExtensions.ps1`
+- `Get-ChromeExtensions.ps1`
 
 Examples:
 
 ```powershell
-./scripts/Get-ChromeExtensions.ps1
-./scripts/Get-ChromeExtensions.ps1 -AsJson
-./scripts/Get-ChromeExtensions.ps1 -IncludeStoreMetadata
-./scripts/Get-ChromeExtensions.ps1 -OpenInVSCode
-./scripts/Get-ChromeExtensions.ps1 -OpenWebStore
+./Get-ChromeExtensions.ps1
+./Get-ChromeExtensions.ps1 -AsJson
+./Get-ChromeExtensions.ps1 -IncludeStoreMetadata
+./Get-ChromeExtensions.ps1 -OpenInVSCode
+./Get-ChromeExtensions.ps1 -OpenWebStore
 ```
 
 ## Internal Structure
@@ -104,3 +104,4 @@ Examples:
 - Friendly names are resolved from localized manifest tokens in `_locales` when needed.
 - Store metadata is best-effort because Chrome Web Store pages are not an official stable API.
 - `Open in VS Code` requires the `code` command to be available on your `PATH`.
+- The root-level `.ps1` wrappers include a shebang so `./Start-ChromeExtensionViewer.ps1` and `./Get-ChromeExtensions.ps1` also work from Git Bash when `powershell.exe` is on `PATH`.
