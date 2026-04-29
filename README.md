@@ -1,107 +1,73 @@
 # Chrome Extension Viewer
 
-This repo now contains a single local tool for exploring the Chrome extensions installed under:
+A local PowerShell tool for reviewing Chrome extensions installed on this machine.
 
-- `C:\Users\{User}\AppData\Local\Google\Chrome\User Data\Default\Extensions`
+## Run The App
 
-The viewer combines four capabilities in one place:
-
-- Local extension explorer
-- Permission and risk dashboard
-- Entry-point map for source files
-- Chrome Web Store metadata enrichment
-
-## Main Tool
-
-- `Start-ChromeExtensionViewer.ps1`
-
-Run it with:
+Open PowerShell in this folder and run:
 
 ```powershell
-./Start-ChromeExtensionViewer.ps1
+.\Start.ps1
 ```
 
-That starts a localhost server and opens the UI in your browser.
+The script scans the default Chrome extensions folder, starts a localhost server, and opens the browser UI. Keep the PowerShell window open while using the app. Press `Ctrl+C` in that window to stop it.
 
-### Options
+If PowerShell blocks scripts on your machine, run:
 
 ```powershell
-./Start-ChromeExtensionViewer.ps1 -Port 8765
-./Start-ChromeExtensionViewer.ps1 -NoBrowser
-./Start-ChromeExtensionViewer.ps1 -ChromeExtensionsPath 'C:\Users\user\AppData\Local\Google\Chrome\User Data\Profile 1\Extensions'
+powershell -ExecutionPolicy Bypass -File .\Start.ps1
 ```
 
-## What The Viewer Shows
+## Options
 
-### Local explorer
+```powershell
+.\Start.ps1 -Port 8765
+.\Start.ps1 -NoBrowser
+.\Start.ps1 -ChromeExtensionsPath 'C:\Users\user\AppData\Local\Google\Chrome\User Data\Profile 1\Extensions'
+```
 
-- Extension name and ID
-- Installed version and manifest version
-- Source folder path and manifest path
-- Search and filtering by text, risk, and manifest version
-- Actions to open the source in VS Code, open the folder, or open the store page
+`Start-ChromeExtensionViewer.ps1` still works, but `Start.ps1` is the recommended launcher.
 
-### Permission and risk dashboard
+## What The App Does
 
-- Requested permissions
-- Host permissions
-- Optional permissions
-- Content script match patterns
-- High-risk permissions like `debugger`, `proxy`, `tabs`, and `webRequest`
-- A simple risk score and level based on broad host access and sensitive capabilities
+The browser UI is organized as a three-step review:
 
-### Entry-point map
+1. Scan the local Chrome extension profile.
+2. Review all findings in plain language.
+3. Select a finding to inspect the supporting evidence.
 
-- Popup
-- Options page
-- Service worker or background page
-- Background scripts
-- Content scripts and their JS and CSS files
-- DevTools page
-- Side panel
-- Chrome URL overrides
-- Sandbox pages
-- Web-accessible resources
+For each extension, the app shows:
 
-### Store metadata enrichment
-
-Loaded on demand per extension:
-
-- Store title
-- Developer
-- User count
-- Rating and ratings count
-- Category
-- Store version
-- Updated date
-- Website, support, and privacy links when they can be extracted
+- A natural-language risk finding
+- Sensitive permissions and host access
+- Popup, background, service worker, content script, and other entry points
+- Local manifest and source paths
+- Indexed source files
+- Optional Chrome Web Store metadata
 
 ## Console Scanner
 
-The original script still exists as a thin wrapper over the shared module:
-
-- `Get-ChromeExtensions.ps1`
-
-Examples:
+The console scanner remains available for quick terminal output:
 
 ```powershell
-./Get-ChromeExtensions.ps1
-./Get-ChromeExtensions.ps1 -AsJson
-./Get-ChromeExtensions.ps1 -IncludeStoreMetadata
-./Get-ChromeExtensions.ps1 -OpenInVSCode
-./Get-ChromeExtensions.ps1 -OpenWebStore
+.\Get-ChromeExtensions.ps1
+.\Get-ChromeExtensions.ps1 -AsJson
+.\Get-ChromeExtensions.ps1 -IncludeStoreMetadata
+.\Get-ChromeExtensions.ps1 -OpenInVSCode
+.\Get-ChromeExtensions.ps1 -OpenWebStore
 ```
 
-## Internal Structure
+## Project Structure
 
+- `Start.ps1`: recommended launcher
+- `Start-ChromeExtensionViewer.ps1`: compatibility launcher
+- `Get-ChromeExtensions.ps1`: console scanner wrapper
 - `scripts\ChromeExtensionViewer.psm1`: inventory scan, manifest parsing, risk scoring, store metadata fetch, and localhost server
-- `scripts\Start-ChromeExtensionViewer.ps1`: launches the viewer
-- `scripts\Get-ChromeExtensions.ps1`: console wrapper
 - `web\index.html`, `web\styles.css`, `web\app.js`: browser UI
 
 ## Notes
 
-- Friendly names are resolved from localized manifest tokens in `_locales` when needed.
-- Store metadata is best-effort because Chrome Web Store pages are not an official stable API.
+- The default scan path is `C:\Users\{User}\AppData\Local\Google\Chrome\User Data\Default\Extensions`.
+- Friendly names are resolved from localized manifest tokens in `_locales` when possible.
+- Chrome Web Store metadata is best-effort because the store page is not an official stable API.
 - `Open in VS Code` requires the `code` command to be available on your `PATH`.
-- The root-level `.ps1` wrappers include a shebang so `./Start-ChromeExtensionViewer.ps1` and `./Get-ChromeExtensions.ps1` also work from Git Bash when `powershell.exe` is on `PATH`.

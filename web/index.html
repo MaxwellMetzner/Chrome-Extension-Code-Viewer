@@ -7,65 +7,105 @@
     <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-    <div class="page-shell">
-        <header class="hero">
+    <div class="app-shell">
+        <header class="topbar">
             <div>
-                <p class="eyebrow">Local Explorer</p>
-                <h1>Chrome Extension Viewer</h1>
-                <p class="hero-copy">Inspect installed extensions, review permissions, map entry points, and enrich records with Chrome Web Store metadata.</p>
+                <p class="product-kicker">Local Chrome Audit</p>
+                <h1>Chrome Extension Review</h1>
+                <p id="sourceLine" class="source-line">Preparing the local scan.</p>
             </div>
-            <div class="hero-actions">
-                <button id="refreshButton" class="button button-primary">Refresh scan</button>
+            <div class="topbar-actions">
+                <button id="refreshButton" class="button button-primary" type="button">Run scan</button>
             </div>
         </header>
 
-        <main class="layout">
-            <aside class="sidebar">
-                <label class="field-label" for="searchInput">Search</label>
-                <input id="searchInput" class="search-input" type="search" placeholder="Name, ID, permission, host">
+        <main>
+            <section class="workflow-band" aria-label="Review workflow">
+                <ol class="stepper">
+                    <li class="step is-active" data-workflow-step="scan">
+                        <span class="step-index">1</span>
+                        <span>
+                            <strong>Scan</strong>
+                            <small id="scanStepText">Read the local Chrome profile.</small>
+                        </span>
+                    </li>
+                    <li class="step" data-workflow-step="findings">
+                        <span class="step-index">2</span>
+                        <span>
+                            <strong>Review Findings</strong>
+                            <small id="findingsStepText">See the full result set in plain language.</small>
+                        </span>
+                    </li>
+                    <li class="step" data-workflow-step="inspect">
+                        <span class="step-index">3</span>
+                        <span>
+                            <strong>Inspect Evidence</strong>
+                            <small id="inspectStepText">Open one extension for files, permissions, and store data.</small>
+                        </span>
+                    </li>
+                </ol>
+                <div id="scanStatus" class="scan-status" role="status"></div>
+            </section>
 
-                <div class="filter-grid">
-                    <label>
-                        <span class="field-label">Risk</span>
-                        <select id="riskFilter">
-                            <option value="all">All</option>
-                            <option value="High">High</option>
-                            <option value="Medium">Medium</option>
-                            <option value="Low">Low</option>
-                        </select>
-                    </label>
-                    <label>
-                        <span class="field-label">Manifest</span>
-                        <select id="manifestFilter">
-                            <option value="all">All</option>
-                            <option value="2">MV2</option>
-                            <option value="3">MV3</option>
-                        </select>
-                    </label>
-                </div>
+            <section id="findingsBand" class="findings-band" aria-live="polite"></section>
 
-                <div class="stats-row" id="statsRow"></div>
+            <section class="review-layout" aria-label="Extension review results">
+                <aside class="results-pane">
+                    <div class="pane-head">
+                        <div>
+                            <h2>Results</h2>
+                            <p id="resultsCount">No results loaded.</p>
+                        </div>
+                    </div>
 
-                <div id="extensionList" class="extension-list"></div>
-            </aside>
+                    <div class="controls-grid">
+                        <label>
+                            <span class="field-label">Search</span>
+                            <input id="searchInput" class="search-input" type="search" placeholder="Name, ID, permission, site">
+                        </label>
+                        <label>
+                            <span class="field-label">Risk</span>
+                            <select id="riskFilter">
+                                <option value="all">All risk levels</option>
+                                <option value="High">High</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Low">Low</option>
+                            </select>
+                        </label>
+                        <label>
+                            <span class="field-label">Manifest</span>
+                            <select id="manifestFilter">
+                                <option value="all">All manifests</option>
+                                <option value="2">Manifest V2</option>
+                                <option value="3">Manifest V3</option>
+                            </select>
+                        </label>
+                    </div>
 
-            <section class="detail-panel" id="detailPanel">
-                <div class="detail-empty">
-                    <h2>Select an extension</h2>
-                    <p>The detail panel shows permissions, entry points, file preview, and Chrome Web Store metadata.</p>
-                </div>
+                    <div id="extensionList" class="extension-list"></div>
+                </aside>
+
+                <section class="detail-pane" id="detailPanel">
+                    <div class="detail-empty">
+                        <h2>Run a scan to start</h2>
+                        <p>The review will show each extension as a finding, then let you inspect the supporting evidence.</p>
+                    </div>
+                </section>
             </section>
         </main>
     </div>
 
     <template id="extensionCardTemplate">
-        <button class="extension-card" type="button">
-            <div class="extension-card-header">
-                <span class="extension-name"></span>
-                <span class="risk-pill"></span>
-            </div>
-            <div class="extension-meta"></div>
-            <div class="extension-subline"></div>
+        <button class="result-row" type="button">
+            <span class="result-row-top">
+                <span>
+                    <span class="extension-name"></span>
+                    <span class="extension-meta"></span>
+                </span>
+                <span class="risk-badge"></span>
+            </span>
+            <span class="extension-finding"></span>
+            <span class="result-footnotes"></span>
         </button>
     </template>
 

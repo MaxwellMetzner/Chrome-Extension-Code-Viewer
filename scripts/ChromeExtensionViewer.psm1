@@ -591,13 +591,33 @@ function Get-ChromeExtensionInventory {
         $entryPointMap = Get-EntryPointMap -Manifest $manifest -BasePath $latestVersionFolder.FullName
         $storeUrl = "https://chromewebstore.google.com/detail/$($extensionFolder.Name)"
         $riskScore = 0
+        $highRiskPermissionCount = ($permissionSummary.HighRiskPermissions | Measure-Object).Count
+        $contentScriptMatchCount = ($permissionSummary.ContentScriptMatches | Measure-Object).Count
 
-        $riskScore += ($permissionSummary.HighRiskPermissions | Measure-Object).Count * 2
+        $riskScore += $highRiskPermissionCount * 2
         if ($permissionSummary.HasAllUrlsAccess) {
             $riskScore += 3
         }
-        if (($permissionSummary.ContentScriptMatches | Measure-Object).Count -gt 0) {
+        if ($contentScriptMatchCount -gt 0) {
             $riskScore += 1
+        }
+
+        $riskLevel = if (
+            $riskScore -ge 7 -or
+            ($permissionSummary.HasAllUrlsAccess -and $highRiskPermissionCount -gt 0) -or
+            $highRiskPermissionCount -ge 3
+        ) {
+            'High'
+        }
+        elseif (
+            $riskScore -ge 4 -or
+            $permissionSummary.HasAllUrlsAccess -or
+            $highRiskPermissionCount -gt 0
+        ) {
+            'Medium'
+        }
+        else {
+            'Low'
         }
 
         $extension = [PSCustomObject]@{
@@ -615,11 +635,11 @@ function Get-ChromeExtensionInventory {
             FileTreePreview = Get-FileTreePreview -BasePath $latestVersionFolder.FullName
             Risk = [PSCustomObject]@{
                 Score = $riskScore
-                Level = if ($riskScore -ge 7) { 'High' } elseif ($riskScore -ge 4) { 'Medium' } else { 'Low' }
+                Level = $riskLevel
                 Reasons = @(
-                    if (($permissionSummary.HighRiskPermissions | Measure-Object).Count -gt 0) { 'High-risk permissions requested' }
+                    if ($highRiskPermissionCount -gt 0) { 'High-risk permissions requested' }
                     if ($permissionSummary.HasAllUrlsAccess) { 'Broad host access detected' }
-                    if (($permissionSummary.ContentScriptMatches | Measure-Object).Count -gt 0) { 'Injects content scripts into pages' }
+                    if ($contentScriptMatchCount -gt 0) { 'Injects content scripts into pages' }
                 ) | Where-Object { $_ }
             }
             StoreMetadata = $null
@@ -742,7 +762,18 @@ function Start-ChromeExtensionViewer {
     }
 
     $cache = @{}
-    $cache.Extensions = Get-ChromeExtensionInventory -ChromeExtensionsPath $ChromeExtensionsPath
+    $cache.Context = [PSCustomObject]@{
+        ChromeExtensionsPath = $ChromeExtensionsPath
+        Port = $Port
+        StartedAt = (Get-Date).ToString('o')
+    }
+
+    Write-Host ''
+    Write-Host 'Chrome Extension Viewer'
+    Write-Host "Scanning: $ChromeExtensionsPath"
+    $cache.Extensions = @(Get-ChromeExtensionInventory -ChromeExtensionsPath $ChromeExtensionsPath)
+    Write-Host "Found $($cache.Extensions.Count) extension(s)."
+
     $prefix = "http://localhost:$Port/"
     $listener = [System.Net.HttpListener]::new()
     $listenerStarted = $false
@@ -771,8 +802,8 @@ function Start-ChromeExtensionViewer {
         Start-Process -FilePath $prefix | Out-Null
     }
 
-    Write-Host "Chrome Extension Viewer running at $prefix"
-    Write-Host 'Press Ctrl+C to stop.'
+    Write-Host "Open: $prefix"
+    Write-Host 'Keep this PowerShell window open. Press Ctrl+C to stop.'
 
     try {
         while ($listener.IsListening) {
@@ -801,10 +832,17 @@ function Start-ChromeExtensionViewer {
                     '^/api/extensions$' {
                         $refresh = $request.QueryString['refresh']
                         if ($refresh -eq 'true') {
-                            $cache.Extensions = Get-ChromeExtensionInventory -ChromeExtensionsPath $ChromeExtensionsPath
+                            Write-Host "Refreshing scan: $ChromeExtensionsPath"
+                            $cache.Extensions = @(Get-ChromeExtensionInventory -ChromeExtensionsPath $ChromeExtensionsPath)
+                            $cache.Context.StartedAt = (Get-Date).ToString('o')
+                            Write-Host "Found $($cache.Extensions.Count) extension(s)."
                         }
 
                         Write-JsonResponse -Response $response -Body $cache.Extensions
+                        continue
+                    }
+                    '^/api/context$' {
+                        Write-JsonResponse -Response $response -Body $cache.Context
                         continue
                     }
                     '^/api/extensions/([a-z]{32})/store$' {
