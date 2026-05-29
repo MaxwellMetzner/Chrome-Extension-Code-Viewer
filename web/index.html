@@ -10,7 +10,6 @@
     <div class="app-shell">
         <header class="topbar">
             <div>
-                <p class="product-kicker">Local Chrome Audit</p>
                 <h1>Chrome Extension Review</h1>
                 <p id="sourceLine" class="source-line">Preparing the local scan.</p>
             </div>
@@ -20,40 +19,13 @@
         </header>
 
         <main>
-            <section class="workflow-band" aria-label="Review workflow">
-                <ol class="stepper">
-                    <li class="step is-active" data-workflow-step="scan">
-                        <span class="step-index">1</span>
-                        <span>
-                            <strong>Scan</strong>
-                            <small id="scanStepText">Read the local Chrome profile.</small>
-                        </span>
-                    </li>
-                    <li class="step" data-workflow-step="findings">
-                        <span class="step-index">2</span>
-                        <span>
-                            <strong>Review Findings</strong>
-                            <small id="findingsStepText">See the full result set in plain language.</small>
-                        </span>
-                    </li>
-                    <li class="step" data-workflow-step="inspect">
-                        <span class="step-index">3</span>
-                        <span>
-                            <strong>Inspect Evidence</strong>
-                            <small id="inspectStepText">Open one extension for files, permissions, and store data.</small>
-                        </span>
-                    </li>
-                </ol>
-                <div id="scanStatus" class="scan-status" role="status"></div>
-            </section>
-
-            <section id="findingsBand" class="findings-band" aria-live="polite"></section>
+            <section id="summaryBar" class="summary-bar" aria-live="polite"></section>
 
             <section class="review-layout" aria-label="Extension review results">
                 <aside class="results-pane">
                     <div class="pane-head">
                         <div>
-                            <h2>Results</h2>
+                            <h2>Extensions</h2>
                             <p id="resultsCount">No results loaded.</p>
                         </div>
                     </div>
@@ -61,23 +33,14 @@
                     <div class="controls-grid">
                         <label>
                             <span class="field-label">Search</span>
-                            <input id="searchInput" class="search-input" type="search" placeholder="Name, ID, permission, site">
-                        </label>
-                        <label>
-                            <span class="field-label">Risk</span>
-                            <select id="riskFilter">
-                                <option value="all">All risk levels</option>
-                                <option value="High">High</option>
-                                <option value="Medium">Medium</option>
-                                <option value="Low">Low</option>
-                            </select>
+                            <input id="searchInput" class="search-input" type="search">
                         </label>
                         <label>
                             <span class="field-label">Manifest</span>
                             <select id="manifestFilter">
-                                <option value="all">All manifests</option>
-                                <option value="2">Manifest V2</option>
-                                <option value="3">Manifest V3</option>
+                                <option value="all">All</option>
+                                <option value="2">V2</option>
+                                <option value="3">V3</option>
                             </select>
                         </label>
                     </div>
@@ -88,7 +51,7 @@
                 <section class="detail-pane" id="detailPanel">
                     <div class="detail-empty">
                         <h2>Run a scan to start</h2>
-                        <p>The review will show each extension as a finding, then let you inspect the supporting evidence.</p>
+                        <p>Select an extension to inspect details, permissions, site access, entry points, and files.</p>
                     </div>
                 </section>
             </section>
@@ -97,15 +60,9 @@
 
     <template id="extensionCardTemplate">
         <button class="result-row" type="button">
-            <span class="result-row-top">
-                <span>
-                    <span class="extension-name"></span>
-                    <span class="extension-meta"></span>
-                </span>
-                <span class="risk-badge"></span>
-            </span>
-            <span class="extension-finding"></span>
-            <span class="result-footnotes"></span>
+            <span class="extension-name"></span>
+            <span class="extension-meta"></span>
+            <span class="extension-id"></span>
         </button>
     </template>
 
